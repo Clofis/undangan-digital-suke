@@ -1,0 +1,2528 @@
+﻿﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sukainah & Ramadhan</title>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            script: ['Great Vibes', 'cursive'],
+            serif:  ['Cormorant Garamond', 'serif'],
+          },
+          colors: {
+            gold:        '#8B7355',
+            'gold-light':'#C4A882',
+            'gold-dark': '#6B5840',
+            cream:       '#F5EFE6',
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html.scrollable, html.scrollable body {
+      height: auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    body { font-family: 'Cormorant Garamond', serif; background: #1a1410; }
+    section { margin: 0; padding: 0; display: block; }
+
+    /* Semua teks hitam kecuali button */
+    *:not(button):not(a.btn-buka):not(.btn-buka):not(.btn-calendar):not(.btn-maps) {
+      color: #2c1810;
+    }
+
+    /* ── Scroll Animation ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Delay stagger untuk elemen di dalam card */
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ── Cover wrapper ── */
+    #cover-page {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      background-color: #f0e8d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    #cover-page.hide {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+    }
+
+    /* Background image — sama tekniknya dengan video */
+    #cover-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 0;
+    }
+
+    #cover-bg img {
+      width: 100%;
+      height: auto;
+      min-height: 100dvh;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Konten teks di atas gambar */
+    #cover-content {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 22dvh;
+    }
+
+    /* ── Content box ── */
+    .content-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 72%;          /* ikuti lebar arch di gambar                    */
+      gap: 0;
+    }
+
+    /* ── Ornament divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin: 4px 0;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(139,115,85,0.5);
+    }
+
+    /* ── Button ── */
+    .btn-buka {
+      background: #8B7355;
+      color: #F5EFE6;
+      border: none;
+      border-radius: 999px;
+      padding: 0.45em 2em;
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.13em;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+      animation: soft-pulse 2.4s ease-in-out infinite;
+    }
+    .btn-buka:hover, .btn-buka:active {
+      background: #6B5840;
+      transform: scale(1.04);
+    }
+
+    @keyframes soft-pulse {
+      0%,100% { box-shadow: 0 0 0 0   rgba(139,115,85,0.45); }
+      50%      { box-shadow: 0 0 0 8px rgba(139,115,85,0);    }
+    }
+
+    /* ── Fade-up entrance ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(16px); }
+      to   { opacity:1; transform:translateY(0);    }
+    }
+    .fade-up { animation: fadeUp 0.85s ease forwards; }
+    .d1 { animation-delay:0.10s; opacity:0; }
+    .d2 { animation-delay:0.28s; opacity:0; }
+    .d3 { animation-delay:0.44s; opacity:0; }
+    .d4 { animation-delay:0.60s; opacity:0; }
+    .d5 { animation-delay:0.76s; opacity:0; }
+    .d6 { animation-delay:0.92s; opacity:0; }
+    .d7 { animation-delay:1.08s; opacity:0; }
+
+    /* ──────────────────────────────────────────────────────
+       VIDEO TRANSITION LAYER
+       ────────────────────────────────────────────────────── */
+    #video-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      background-color: #ede5d5;
+      z-index: 20;
+      display: none;
+      overflow: hidden;
+      /* flex untuk center video secara vertikal */
+      align-items: center;
+      justify-content: center;
+    }
+
+    #video-layer.show { display: flex; }
+
+    #transition-video {
+      /* Lebar selalu 100% layar — tinggi ikut rasio asli video
+         Tidak ada crop samping, tidak ada space atas/bawah             */
+      width: 100%;
+      height: auto;
+      display: block;
+      /* Kalau video lebih pendek dari layar, scale up sampai tinggi penuh */
+      min-height: 100dvh;
+      object-fit: cover;
+    }
+
+    /* Teks overlay di atas video yang sudah freeze */
+    #video-text-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 2;
+      padding: 0 1.5rem;
+    }
+
+    #video-text-overlay.show {
+      display: flex;
+    }
+
+    /* ──────────────────────────────────────────────────────
+       MAIN PAGE (after video) — full scroll page
+       ────────────────────────────────────────────────────── */
+    #main-page {
+      display: none;
+      width: 100%;
+      min-height: 100dvh;
+      background: transparent;
+    }
+
+    #main-page.show {
+      display: block;
+    }
+
+    /* Hero section — tinggi penuh, video frozen sebagai BG via fixed video-layer */
+    #hero-section {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Text animations */
+    @keyframes textFadeIn {
+      from { opacity:0; transform:translateY(14px); }
+      to   { opacity:1; transform:translateY(0);    }
+    }
+    .text-fade { animation: textFadeIn 0.7s ease forwards; opacity: 0; }
+    .t1 { animation-delay:0s; }
+    .t2 { animation-delay:0.2s; }
+    .t3 { animation-delay:0.4s; }
+    .t4 { animation-delay:0.6s; }
+    .t5 { animation-delay:1s; }
+
+    /* Bounce panah scroll */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(5px); }
+    }
+    #scroll-arrow {
+      animation: bounce 1.4s ease-in-out infinite;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION 1 — WE FOUND LOVE
+       ══════════════════════════════════════════ */
+    #section-love {
+      background-color: #d4c4a8;
+      padding: 48px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .love-card {
+      background: #ffffff;
+      border-radius: 20px;
+      width: 87%;
+      max-width: 360px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Bunga dekorasi dalam card */
+    .love-flower-tl {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: clamp(80px, 28vw, 130px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .love-flower-br {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: clamp(80px, 28vw, 130px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Pastikan konten card di atas bunga */
+    .love-card > *:not(.love-flower-tl):not(.love-flower-br),
+    .doa-card  > *:not(.love-flower-tl):not(.love-flower-br),
+    .adab-card > *:not(.love-flower-tl):not(.love-flower-br) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .love-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.9rem, 8vw, 2.4rem);
+      color: #2c1810;
+      margin: 0 0 10px 0;
+      line-height: 1.2;
+    }
+
+    .love-divider {
+      width: 50px;
+      height: 1px;
+      background: rgba(139,115,85,0.4);
+      margin: 0 auto 14px;
+    }
+
+    .love-verse {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.72rem, 3.1vw, 0.84rem);
+      color: #2c1810;
+      line-height: 1.75;
+      margin: 0 0 14px 0;
+      font-style: italic;
+    }
+
+    .love-source {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.72rem, 3.2vw, 0.85rem);
+      color: #2c1810;
+      letter-spacing: 0.08em;
+      margin: 0;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION 2 — WE ARE GETTING MARRIED
+       ══════════════════════════════════════════ */
+    #section-married {
+      background-image: url('img/bg2.png');
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      padding: 64px 24px 80px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    /* Card dengan full oval — rounded atas dan bawah sama */
+    .married-card {
+      background: rgba(250, 246, 240, 0.93);
+      border-radius: 999px;
+      width: 85%;
+      max-width: 360px;
+      padding: 56px 36px 110px;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+    }
+
+    .ring-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .ring-ornament {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .ring-ornament span {
+      display: block;
+      height: 1px;
+      width: 36px;
+      background: rgba(139,115,85,0.4);
+    }
+
+    .married-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.7rem, 7.5vw, 2.3rem);
+      color: #2c1810;
+      line-height: 1.25;
+      margin: 0 0 20px 0;
+    }
+
+    .married-doa {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.82rem, 3.6vw, 0.95rem);
+      color: #2c1810;
+      line-height: 1.7;
+      margin: 0 0 30px 0;
+    }
+
+    .married-divider {
+      width: 50px;
+      height: 1px;
+      background: rgba(139,115,85,0.4);
+      margin: 0 auto 30px;
+    }
+
+    .mempelai-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.2rem, 9vw, 2.8rem);
+      color: #2c1810;
+      margin: 0 0 6px 0;
+      line-height: 1.2;
+    }
+
+    .mempelai-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: clamp(1.05rem, 4.5vw, 1.2rem);
+      color: #2c1810;
+      margin: 0 0 10px 0;
+      line-height: 1.4;
+    }
+
+    .mempelai-nasab {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.88rem, 3.8vw, 1rem);
+      color: #2c1810;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .mempelai-and {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 7.5vw, 2.2rem);
+      color: #2c1810;
+      font-weight: 300;
+      margin: 32px 0;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION 3 — SAVE THE DATE
+       ══════════════════════════════════════════ */
+    #section-savedate {
+      background-color: #d4c4a8;
+      padding: 60px 24px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: visible;
+    }
+
+    /* Bunga di luar card — pojok kiri & kanan atas section, overflow keluar */
+    .flower-outer-left,
+    .flower-outer-right {
+      position: absolute;
+      top: -30px;
+      z-index: 5;
+      pointer-events: none;
+      width: clamp(160px, 48vw, 240px);
+    }
+    .flower-outer-left  { left: 0; transform: rotate(15deg); transform-origin: top center; }
+    .flower-outer-right { right: 0; transform: rotate(-15deg); transform-origin: top center; }
+
+    /* Wrapper card — hanya untuk sizing, tidak ada visual border */
+    .savedate-card-wrap {
+      position: relative;
+      width: 92%;
+      max-width: 380px;
+      z-index: 1;
+    }
+
+    .savedate-card {
+      position: relative;
+      width: 100%;
+      background-image: url('img/bg.jpg');
+      background-size: cover;
+      background-position: center bottom;
+      border-radius: 180px 180px 36px 36px;
+      overflow: hidden;
+      padding: 52px 32px 48px;
+      text-align: center;
+      /* Outline putih pakai box-shadow — tidak ada physical border */
+      box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+    }
+
+    /* Overlay dihapus — bg.jpg tampil full jelas */
+    .savedate-card::before {
+      display: none;
+    }
+
+    .savedate-card > * { position: relative; z-index: 1; }
+
+    .savedate-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2rem, 9vw, 2.8rem);
+      color: #2c1810;
+      margin: 0 0 28px 0;
+      line-height: 1.2;
+      text-shadow: 0 1px 6px rgba(255,255,255,0.5);
+    }
+
+    /* Grid countdown */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .countdown-box {
+      background: rgba(139, 115, 85, 0.82);
+      border-radius: 14px;
+      padding: 14px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .countdown-number {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.2rem, 10vw, 3rem);
+      color: #ffffff !important;
+      line-height: 1;
+      margin: 0;
+    }
+
+    .countdown-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.65rem, 2.8vw, 0.78rem);
+      color: #ffffff !important;
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    /* Save to calendar button */
+    .btn-calendar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: #2c1810;
+      border: 1.5px solid rgba(139,115,85,0.4);
+      border-radius: 999px;
+      padding: 0.5em 1.6em;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.75rem, 3.2vw, 0.88rem);
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-calendar:hover, .btn-calendar:active {
+      background: #8B7355;
+      color: #fff;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION 4 — BISMILLAH / PEMBUKA
+       ══════════════════════════════════════════ */
+    #section-bismillah {
+      background-color: #d4c4a8;
+      padding: 16px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .bismillah-icon {
+      position: relative;
+      width: 110px;
+      height: 90px;
+      margin: 0 auto 24px;
+    }
+
+    /* Cincin SVG */
+    .bismillah-icon .rings {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    /* Bunga tengah di belakang cincin */
+    .bismillah-icon img {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-40%);
+      width: 72px;
+      z-index: 1;
+    }
+
+    .bismillah-arab {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.5rem, 6.5vw, 2rem);
+      color: #2c1810;
+      line-height: 1.6;
+      direction: rtl;
+      margin: 0 0 28px 0;
+      letter-spacing: 0.05em;
+    }
+
+    .bismillah-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 4.4vw, 1.2rem);
+      color: #2c1810;
+      line-height: 1.6;
+      margin: 0 0 12px 0;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .bismillah-text:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION 7 — DOA PENGANTIN
+       ══════════════════════════════════════════ */
+    #section-doa {
+      background-image: url('img/bg2.png');
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      padding: 56px 24px 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .doa-card {
+      background: #ffffff;
+      border-radius: 28px;
+      width: 88%;
+      max-width: 370px;
+      padding: 36px 28px 32px;
+      text-align: center;
+      box-shadow: 0 6px 32px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .doa-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.2rem, 10vw, 3rem);
+      color: #2c1810;
+      margin: 0 0 16px 0;
+      line-height: 1.2;
+    }
+
+    .doa-arab {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 4.8vw, 1.4rem);
+      color: #2c1810;
+      direction: rtl;
+      line-height: 1.8;
+      margin: 0 0 20px 0;
+    }
+
+    .doa-divider {
+      width: 50px;
+      height: 1px;
+      background: rgba(139,115,85,0.35);
+      margin: 0 auto 20px;
+    }
+
+    .doa-terjemah {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(0.88rem, 3.8vw, 1rem);
+      color: #2c1810;
+      line-height: 1.8;
+      margin: 0 0 18px 0;
+    }
+
+    .doa-sumber {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.6rem, 2.6vw, 0.72rem);
+      line-height: 1.4;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION 8 — ADAB WALIMAH
+       ══════════════════════════════════════════ */
+    #section-adab {
+      background-image: url('img/bg2.png');
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      padding: 16px 24px 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .adab-card {
+      background: #faf6f0;
+      border-radius: 24px;
+      width: 88%;
+      max-width: 370px;
+      padding: 32px 24px 36px;
+      text-align: center;
+      box-shadow: 0 6px 28px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .adab-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2rem, 9vw, 2.6rem);
+      color: #2c1810;
+      margin: 0 0 28px 0;
+      line-height: 1.2;
+    }
+
+    .adab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 12px;
+      margin-bottom: 20px;
+    }
+
+    .adab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .adab-icon-wrap {
+      width: clamp(62px, 16vw, 80px);
+      height: clamp(62px, 16vw, 80px);
+      border-radius: 50%;
+      border: 1.5px solid rgba(139,115,85,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(139,115,85,0.08);
+    }
+
+    .adab-icon-wrap img {
+      width: clamp(32px, 8.5vw, 44px);
+      height: clamp(32px, 8.5vw, 44px);
+      object-fit: contain;
+      /* Seragamkan warna icon ke tone gold/coklat */
+      filter: sepia(1) saturate(0.6) brightness(0.7);
+    }
+
+    .adab-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.72rem, 3.1vw, 0.84rem);
+      color: #2c1810;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .adab-center {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION GIFT — WEDDING GIFT CARD
+       ══════════════════════════════════════════ */
+    #section-gift {
+      background-image: url('img/bg2.png');
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      padding: 48px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .gift-card {
+      position: relative;
+      width: 88%;
+      max-width: 380px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 20px;
+      border: 1px solid rgba(139,115,85,0.25);
+      padding: 40px 28px 36px;
+      text-align: center;
+      box-shadow: 0 4px 28px rgba(0,0,0,0.15);
+      overflow: hidden;
+    }
+
+    .gift-card .gc-flower-tl {
+      position: absolute;
+      top: -8px; left: -8px;
+      width: clamp(100px, 35vw, 140px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .gift-card .gc-flower-br {
+      position: absolute;
+      bottom: -8px; right: -8px;
+      width: clamp(100px, 35vw, 140px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .gift-card > *:not(.gc-flower-tl):not(.gc-flower-br) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .gc-icon {
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gc-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.2rem, 9vw, 2.8rem);
+      color: #2c1810;
+      margin: 0 0 16px 0;
+      line-height: 1.2;
+    }
+
+    .gc-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.88rem, 3.8vw, 1rem);
+      color: #2c1810;
+      line-height: 1.75;
+      margin: 0 0 28px 0;
+    }
+
+    .btn-lihat-rek {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #8B7355;
+      color: #fff !important;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6em 1.8em;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.82rem, 3.5vw, 0.95rem);
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-lihat-rek:hover, .btn-lihat-rek:active { background: #6B5840; }
+
+    .gc-rekening-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1),
+                  opacity 0.4s ease;
+      opacity: 0;
+    }
+
+    .gc-rekening-panel.show {
+      max-height: 200px;
+      opacity: 1;
+    }
+
+    .gc-rekening-inner {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(139,115,85,0.2);
+    }
+
+    .gc-rek-bank {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(0.7rem, 3vw, 0.8rem);
+      color: #8B7355;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin: 0 0 6px 0;
+    }
+
+    .gc-rek-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(1.4rem, 7vw, 1.8rem);
+      color: #2c1810;
+      letter-spacing: 0.14em;
+      margin: 0 0 4px 0;
+    }
+
+    .gc-rek-nama {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.82rem, 3.5vw, 0.95rem);
+      color: #6b5840;
+      margin: 0 0 16px 0;
+    }
+
+    .btn-salin-rek {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: #8B7355 !important;
+      border: 1.5px solid #8B7355;
+      border-radius: 999px;
+      padding: 0.4em 1.3em;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.75rem, 3.2vw, 0.88rem);
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-salin-rek:hover, .btn-salin-rek:active {
+      background: #8B7355;
+      color: #fff !important;
+    }
+
+    .gc-terimakasih {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.2rem, 9vw, 2.8rem);
+      color: #2c1810;
+      margin: 24px 0 0 0;
+      text-align: center;
+    }
+
+    /* ══════════════════════════════════════════
+       SECTION 9 — WISHES / RSVP
+       ══════════════════════════════════════════ */
+    #section-wishes {
+      position: relative;
+      background-image: url('img/bg2.png');
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      padding: 56px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Overlay coklat transparan di atas bg2.png */
+    #section-wishes::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(180, 155, 120, 0.45);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #section-wishes > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .wishes-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .wishes-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.4rem, 10vw, 3.2rem);
+      color: #2c1810;
+      margin: 0 0 4px 0;
+      line-height: 1.2;
+    }
+
+    .wishes-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.85rem, 3.8vw, 1rem);
+      color: #2c1810;
+      margin: 0;
+      letter-spacing: 0.05em;
+    }
+
+    .wishes-card {
+      background: #f0f4f8;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px 16px 24px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+    }
+
+    /* Counter */
+    .wishes-counter {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .wishes-total {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(0.95rem, 4vw, 1.1rem);
+      color: #2c1810;
+      margin: 0 0 10px 0;
+    }
+
+    .wishes-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-hadir {
+      background: #2d9e4f;
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-tidak {
+      background: #d93025;
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(1.4rem, 6vw, 1.8rem);
+      color: #fff !important;
+      line-height: 1;
+      margin: 0;
+    }
+
+    .stat-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.72rem, 3vw, 0.84rem);
+      color: #fff !important;
+      margin: 2px 0 0 0;
+    }
+
+    .wishes-divider {
+      height: 1px;
+      background: rgba(0,0,0,0.1);
+      margin: 0 0 16px 0;
+    }
+
+    /* Form */
+    .wishes-input,
+    .wishes-textarea,
+    .wishes-select {
+      width: 100%;
+      background: #fff;
+      border: 1px solid rgba(139,115,85,0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.88rem, 3.8vw, 1rem);
+      color: #2c1810;
+      outline: none;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+    }
+
+    .wishes-textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .wishes-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23888' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .btn-kirim {
+      background: #8B7355;
+      color: #fff !important;
+      border: none;
+      border-radius: 10px;
+      padding: 0.6em 2em;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.88rem, 3.8vw, 1rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-kirim:hover, .btn-kirim:active { background: #6B5840; }
+
+    /* Komentar list */
+    .wishes-list {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wish-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    /* Reply item — menjorok ke dalam */
+    .reply-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-top: 8px;
+      margin-left: 28px;
+      padding-left: 12px;
+      border-left: 2px solid rgba(139,115,85,0.3);
+    }
+
+    .wish-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #8B7355;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff !important;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    /* Avatar reply lebih kecil */
+    .reply-item .wish-avatar {
+      width: 28px;
+      height: 28px;
+      font-size: 0.78rem;
+    }
+
+    .wish-body { flex: 1; }
+
+    .wish-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(0.88rem, 3.8vw, 1rem);
+      color: #2c1810;
+      margin: 0 0 2px 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .reply-item .wish-name {
+      font-size: clamp(0.78rem, 3.3vw, 0.9rem);
+    }
+
+    /* Label "↩ membalas X" */
+    .reply-to-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.6rem, 2.5vw, 0.7rem);
+      color: #8B7355;
+      font-style: italic;
+      margin: 0 0 3px 0;
+    }
+
+    .wish-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.82rem, 3.5vw, 0.95rem);
+      color: #2c1810;
+      margin: 0 0 4px 0;
+      line-height: 1.5;
+    }
+
+    .reply-item .wish-message {
+      font-size: clamp(0.75rem, 3.2vw, 0.88rem);
+    }
+
+    .wish-meta {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.65rem, 2.8vw, 0.75rem);
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-reply {
+      background: none;
+      border: none;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.65rem, 2.8vw, 0.75rem);
+      font-weight: 700;
+      color: #8B7355 !important;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Form saat mode reply */
+    .reply-mode-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.72rem, 3vw, 0.82rem);
+      color: #8B7355;
+      font-style: italic;
+      margin: 0 0 8px 0;
+      padding: 6px 10px;
+      background: rgba(139,115,85,0.08);
+      border-radius: 6px;
+      border-left: 3px solid #8B7355;
+      display: none;
+    }
+
+    .reply-mode-label.show { display: block; }
+
+    /* Tombol Cancel di mode reply */
+    .btn-cancel-reply {
+      background: #e8e0d5;
+      color: #6b5840 !important;
+      border: none;
+      border-radius: 10px;
+      padding: 0.6em 1.4em;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.88rem, 3.8vw, 1rem);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: none;
+    }
+
+    .btn-cancel-reply.show { display: inline-block; }
+    .btn-cancel-reply:hover { background: #d4c4a8; }
+
+    /* Row tombol kirim+cancel */
+    .wishes-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Pagination */
+    .wishes-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      background: none;
+      border: 1px solid rgba(139,115,85,0.4);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.82rem;
+      color: #6B5840 !important;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .page-btn.active, .page-btn:hover {
+      background: #8B7355;
+      color: #fff !important;
+      border-color: #2c1810;
+    }
+    /* ══════════════════════════════════════════
+       SECTION 10 — PENUTUP
+       ══════════════════════════════════════════ */
+    #section-penutup {
+      position: relative;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #f0e8d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #section-penutup .penutup-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .penutup-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      gap: 0;
+    }
+
+    .penutup-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.88rem, 3.9vw, 1.05rem);
+      color: #2c1810;
+      line-height: 1.8;
+      margin: 0 0 20px 0;
+      max-width: 280px;
+    }
+
+    .penutup-jazak {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(0.95rem, 4.2vw, 1.1rem);
+      color: #2c1810;
+      margin: 0 0 28px 0;
+      letter-spacing: 0.03em;
+    }
+
+    .penutup-kami {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(0.82rem, 3.6vw, 0.95rem);
+      color: #2c1810;
+      margin: 0 0 6px 0;
+    }
+
+    .penutup-nama {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.4rem, 11vw, 3.2rem);
+      color: #2c1810;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    #section-akad, #section-resepsi2 {
+      background-color: #d4c4a8;
+      padding: 24px 24px 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: visible;
+    }
+
+    .akad-card {
+      position: relative;
+      width: 90%;
+      max-width: 380px;
+      min-height: 85dvh;
+      background-image: url('img/bg3.png');
+      background-size: cover;
+      background-position: center 35%;
+      border-radius: 999px;
+      overflow: hidden;
+      padding: 64px 36px 72px;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .akad-card::before {
+      display: none;
+    }
+
+    .akad-card > * { position: relative; z-index: 1; }
+
+    .akad-heart {
+      font-size: 2rem;
+      color: #2c1810;
+      margin: 0 0 8px 0;
+      line-height: 1;
+    }
+
+    .akad-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.4rem, 10.5vw, 3.2rem);
+      line-height: 1.2;
+      margin: 0 0 20px 0;
+    }
+
+    .akad-insya {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(0.85rem, 3.8vw, 1rem);
+      color: #2c1810;
+      margin: 0 0 10px 0;
+      text-shadow: 0 1px 4px rgba(255,255,255,0.8);
+    }
+
+    .akad-date {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(1.1rem, 4.8vw, 1.3rem);
+      color: #2c1810;
+      margin: 0 0 6px 0;
+      text-shadow: 0 1px 4px rgba(255,255,255,0.8);
+    }
+
+    .akad-time {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 4.5vw, 1.2rem);
+      margin: 0 0 28px 0;
+      text-shadow: 0 1px 4px rgba(255,255,255,0.8);
+    }
+
+    .akad-loc-icon {
+      margin: 0 0 10px 0;
+      line-height: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .akad-loc-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(1.05rem, 4.4vw, 1.2rem);
+      color: #2c1810;
+      margin: 0 0 28px 0;
+      text-shadow: 0 1px 4px rgba(255,255,255,0.8);
+      line-height: 1.5;
+    }
+
+    .btn-maps {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #8B7355;
+      color: #fff !important;
+      border: none;
+      border-radius: 999px;
+      padding: 0.65em 2.2em;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.82rem, 3.6vw, 0.96rem);
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .btn-maps:hover, .btn-maps:active {
+      background: #6B5840;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════ COVER PAGE ══════════════ -->
+  <div id="cover-page">
+
+    <!-- Background image — sama teknik dengan video -->
+    <div id="cover-bg">
+      <img src="img/bg.jpg" alt="" />
+    </div>
+
+    <!-- Konten teks -->
+    <div id="cover-content">
+    <div class="content-box">
+
+      <!-- The wedding of -->
+      <p class="fade-up d1"
+         style="font-family:'Cormorant Garamond',serif;
+                font-style:italic;
+                font-size:clamp(0.75rem, 3.4vw, 0.92rem);
+                color:#2c1810;
+                letter-spacing:0.08em;
+                margin:0 0 8px 0;">
+        The wedding of
+      </p>
+
+      <!-- Top divider -->
+      <div class="divider fade-up d1" style="margin-bottom:10px;"></div>
+
+      <!-- Groom -->
+      <h1 class="fade-up d2"
+          style="font-family:'Great Vibes',cursive;
+                 font-size:clamp(2.8rem, 13vw, 3.8rem);
+                 color:#2c1810;
+                 line-height:1.1;
+                 margin:0;">
+        Sukainah
+      </h1>
+
+      <!-- & -->
+      <p class="fade-up d3"
+         style="font-family:'Great Vibes',cursive;
+                font-size:clamp(1.6rem, 7.5vw, 2.2rem);
+                color:#2c1810;
+                line-height:1.1;
+                margin:0;">
+        &amp;
+      </p>
+
+      <!-- Bride -->
+      <h1 class="fade-up d3"
+          style="font-family:'Great Vibes',cursive;
+                 font-size:clamp(2.8rem, 13vw, 3.8rem);
+                 color:#2c1810;
+                 line-height:1.1;
+                 margin:0;">
+        Rama
+      </h1>
+
+      <!-- Bottom divider -->
+      <div class="divider fade-up d4" style="margin-top:10px; margin-bottom:8px;"></div>
+
+      <!-- Date -->
+      <p class="fade-up d4"
+         style="font-family:'Cormorant Garamond',serif;
+                font-size:clamp(0.95rem, 4.2vw, 1.1rem);
+                font-weight:600;
+                color:#2c1810;
+                letter-spacing:0.28em;
+                margin:0 0 16px 0;">
+        27 &nbsp;.&nbsp; 09 &nbsp;.&nbsp; 2026
+      </p>
+
+      <!-- Kepada Yth -->
+      <p class="fade-up d5"
+         style="font-family:'Cormorant Garamond',serif;
+                font-size:clamp(0.88rem, 3.8vw, 1rem);
+                font-weight:500;
+                color:#2c1810;
+                line-height:1.6;
+                margin:0;">
+        Kepada Yth.<br>Bapak / Ibu / Saudara/i
+      </p>
+
+      <!-- Guest name -->
+      <p id="guest-name"
+         class="fade-up d6"
+         style="font-family:'Cormorant Garamond',serif;
+                font-weight:900;
+                font-size:clamp(1.1rem, 4.8vw, 1.3rem);
+                color:#2c1810;
+                margin:4px 0 0 0;">
+        Nama Tamu
+      </p>
+
+      <!-- CTA -->
+      <button class="btn-buka fade-up d7"
+              onclick="bukaUndangan()"
+              style="font-size:clamp(0.72rem, 3.2vw, 0.88rem);
+                     margin-top:16px;">
+        Buka Undangan
+      </button>
+
+    </div><!-- end content-box -->
+    </div><!-- end cover-content -->
+
+  </div><!-- end cover-page -->
+
+  <!-- ══════════════ AUDIO ══════════════ -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="img/musik1.mpeg" type="audio/mpeg">
+  </audio>
+
+  <!-- Tombol musik floating -->
+  <button id="music-btn" onclick="toggleMusic()"
+          style="position:fixed; bottom:24px; right:20px; z-index:999;
+                 width:44px; height:44px; border-radius:50%;
+                 background:rgba(44,24,16,0.75); border:none;
+                 display:none; align-items:center; justify-content:center;
+                 cursor:pointer; box-shadow:0 2px 12px rgba(0,0,0,0.3);
+                 transition: background 0.2s;">
+    <svg id="music-icon-play" xmlns="http://www.w3.org/2000/svg"
+         width="18" height="18" viewBox="0 0 24 24"
+         fill="#fff" style="display:none;">
+      <path d="M8 5v14l11-7z"/>
+    </svg>
+    <svg id="music-icon-pause" xmlns="http://www.w3.org/2000/svg"
+         width="18" height="18" viewBox="0 0 24 24"
+         fill="#fff" style="display:block;">
+      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+    </svg>
+  </button>
+  <div id="video-layer">
+    <video id="transition-video"
+           src="img/vidioanimasi.mp4"
+           playsinline
+           webkit-playsinline
+           preload="auto"
+           muted>
+    </video>
+
+    <!-- Teks overlay langsung di atas video yang freeze -->
+    <div id="video-text-overlay">
+
+      <p class="text-fade t1"
+         style="font-family:'Cormorant Garamond',serif;
+                font-style:italic;
+                font-weight:600;
+                font-size:clamp(1rem, 4.8vw, 1.4rem);
+                color:#2c1810;
+                letter-spacing:0.1em;
+                margin:0 0 20px 0;
+                text-shadow:0 1px 10px rgba(255,255,255,0.7);">
+        The wedding of
+      </p>
+
+      <h1 class="text-fade t2"
+          style="font-family:'Great Vibes',cursive;
+                 font-size:clamp(3rem, 14vw, 4.5rem);
+                 color:#2c1810;
+                 line-height:1.1;
+                 margin:0;
+                 text-shadow:0 2px 14px rgba(255,255,255,0.6);">
+        Sukainah
+      </h1>
+
+      <p class="text-fade t3"
+         style="font-family:'Great Vibes',cursive;
+                font-size:clamp(1.8rem, 8vw, 2.6rem);
+                color:#2c1810;
+                line-height:1.2;
+                margin:0;
+                text-shadow:0 2px 14px rgba(255,255,255,0.6);">
+        &amp;
+      </p>
+
+      <h1 class="text-fade t4"
+          style="font-family:'Great Vibes',cursive;
+                 font-size:clamp(3rem, 14vw, 4.5rem);
+                 color:#2c1810;
+                 line-height:1.1;
+                 margin:0;
+                 text-shadow:0 2px 14px rgba(255,255,255,0.6);">
+        Rama
+      </h1>
+
+      <!-- Scroll indicator -->
+      <div class="text-fade t5" style="margin-top:28px; display:flex; flex-direction:column; align-items:center;">
+        <svg id="scroll-arrow"
+             xmlns="http://www.w3.org/2000/svg"
+             width="28" height="28" viewBox="0 0 24 24"
+             fill="none" stroke="#8B7355" stroke-width="1.4"
+             stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 8 12 13 18 8"></polyline>
+          <polyline points="6 13 12 18 18 13"></polyline>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ MAIN PAGE ══════════════ -->
+  <div id="main-page">
+
+    <!-- Spacer = tinggi layar penuh (zona hero video) -->
+    <section id="hero-section"></section>
+
+    <!-- ══ SECTION 1 — We Found Love (bg coklat) ══ -->
+    <section id="section-love">
+      <div class="love-card reveal">
+
+        <!-- Bunga pojok atas kiri -->
+        <img src="img/bunga_bg_atas.png" class="love-flower-tl" alt="">
+        <!-- Bunga pojok bawah kanan -->
+        <img src="img/bunga_bg_bawah.png" class="love-flower-br" alt="">
+
+        <!-- Judul -->
+        <h2 class="love-title">We Found Love</h2>
+
+        <!-- Divider tipis -->
+        <div class="love-divider"></div>
+
+        <!-- Ayat -->
+        <p class="love-verse">
+          "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan
+          pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung
+          dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa
+          kasih dan sayang. Sungguh, pada yang demikian itu benar-benar
+          terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir."
+        </p>
+
+        <!-- Sumber -->
+        <p class="love-source">- QS. Ar-Rum : 21 -</p>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 2 — We Are Getting Married (bg fixed) ══ -->
+    <section id="section-married">
+
+      <!-- Card oval/arch -->
+      <div class="married-card reveal">
+
+        <!-- Icon cincin SVG -->
+        <div class="ring-icon">
+          <svg viewBox="0 0 80 36" xmlns="http://www.w3.org/2000/svg"
+               width="72" height="32">
+            <!-- Ring kiri -->
+            <circle cx="28" cy="18" r="14" fill="none" stroke="#8B7355" stroke-width="2.2"/>
+            <circle cx="28" cy="18" r="9"  fill="none" stroke="#8B7355" stroke-width="1"/>
+            <!-- Ring kanan -->
+            <circle cx="52" cy="18" r="14" fill="none" stroke="#8B7355" stroke-width="2.2"/>
+            <circle cx="52" cy="18" r="9"  fill="none" stroke="#8B7355" stroke-width="1"/>
+            <!-- Overlap clip kiri -->
+            <path d="M 52 4 A 14 14 0 0 1 52 32" fill="#faf6f0" stroke="none"/>
+          </svg>
+          <!-- Ornament garis kecil kiri-kanan icon -->
+          <div class="ring-ornament">
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+
+        <!-- Judul -->
+        <h2 class="married-title">We Are<br>Getting Married!</h2>
+
+        <!-- Doa -->
+        <p class="married-doa">
+          Maha Suci Allah yang telah menciptakan makhluk-Nya
+          berpasang-pasangan. Ya Allah semoga ridho-Mu senantiasa
+          mengiringi pernikahan kami.
+        </p>
+
+        <div class="married-divider"></div>
+
+        <!-- Mempelai Wanita -->
+        <p class="mempelai-script">Sukainah</p>
+        <p class="mempelai-name">Sukainah Ruslan</p>
+        <p class="mempelai-nasab">
+          Putri Kedua dari<br>
+          Bapak Ruslan Pada &amp; Ibu Nasibah Nursyahidah
+        </p>
+
+        <!-- Ampersand -->
+        <p class="mempelai-and">&amp;</p>
+
+        <!-- Mempelai Pria -->
+        <p class="mempelai-script">Rama</p>
+        <p class="mempelai-name">M. Nur Ramadhan Taufiq, S.Pd., Gr</p>
+        <p class="mempelai-nasab">
+          Putra Kedua dari<br>
+          Bapak Muhammad Taufiq NT S.Pd M.Pd & Ibu ST Darmawati S,Sos
+        </p>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 3 — Save The Date ══ -->
+    <section id="section-savedate">
+
+      <!-- Bunga di luar card — kiri & kanan atas -->
+      <img src="img/bunga kiri.png"  class="flower-outer-left"  alt="">
+      <img src="img/bunga kanan.png" class="flower-outer-right" alt="">
+
+      <!-- Wrapper outline putih -->
+      <div class="savedate-card-wrap">
+        <div class="savedate-card reveal">
+
+          <!-- Judul -->
+          <h2 class="savedate-title">Save The Date</h2>
+
+          <!-- Countdown grid -->
+          <div class="countdown-grid">
+            <div class="countdown-box">
+              <p class="countdown-number" id="cd-days">00</p>
+              <span class="countdown-label">Days</span>
+            </div>
+            <div class="countdown-box">
+              <p class="countdown-number" id="cd-hours">00</p>
+              <span class="countdown-label">Hours</span>
+            </div>
+            <div class="countdown-box">
+              <p class="countdown-number" id="cd-minutes">00</p>
+              <span class="countdown-label">Minutes</span>
+            </div>
+            <div class="countdown-box">
+              <p class="countdown-number" id="cd-seconds">00</p>
+              <span class="countdown-label">Seconds</span>
+            </div>
+          </div>
+
+          <!-- Tombol Google Calendar -->
+          <a id="btn-gcal"
+             href="#"
+             target="_blank"
+             rel="noopener"
+             class="btn-calendar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8"  y1="2" x2="8"  y2="6"></line>
+              <line x1="3"  y1="10" x2="21" y2="10"></line>
+            </svg>
+            Save To Calendar
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 4 — Bismillah / Pembuka ══ -->
+    <section id="section-bismillah" class="reveal">
+
+      <!-- Icon cincin + bunga -->
+      <div class="bismillah-icon reveal reveal-delay-1">
+        <!-- Cincin SVG -->
+        <svg class="rings" viewBox="0 0 80 44" width="80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="22" r="16" fill="none" stroke="#C9A84C" stroke-width="3"/>
+          <circle cx="28" cy="22" r="10" fill="none" stroke="#C9A84C" stroke-width="1.2"/>
+          <circle cx="52" cy="22" r="16" fill="none" stroke="#C9A84C" stroke-width="3"/>
+          <circle cx="52" cy="22" r="10" fill="none" stroke="#C9A84C" stroke-width="1.2"/>
+          <!-- highlight kilap -->
+          <path d="M20 14 Q22 11 26 13" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M44 14 Q46 11 50 13" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <!-- Bunga tengah -->
+        <img src="img/bunga tengah.png" alt="">
+      </div>
+
+      <!-- Bismillah Arab -->
+      <p class="bismillah-arab reveal reveal-delay-2">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+
+      <!-- Teks undangan -->
+      <p class="bismillah-text reveal reveal-delay-3">
+        Dengan memohon rahmat dan ridho Allah Subhanahu wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara pernikahan kami:
+      </p>
+
+    </section>
+
+    <!-- ══ SECTION 5 — Akad Nikah / Resepsi ══ -->
+    <section id="section-akad">
+      <div class="akad-card reveal">
+
+        <!-- Icon hati -->
+        <p class="akad-heart">♥</p>
+
+        <!-- Judul -->
+        <h2 class="akad-title">Akad Nikah<br>Resepsi 1</h2>
+
+        <!-- Keterangan -->
+        <p class="akad-insya">Insya Allah akan dilaksanakan pada:</p>
+        <p class="akad-date">Ahad, 27 September 2026</p>
+        <p class="akad-time">10.00 Wita - Selesai</p>
+
+        <!-- Lokasi -->
+        <p class="akad-loc-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
+               viewBox="0 0 24 24" fill="#cc2222">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+        </p>
+        <p class="akad-loc-name">Desa Jalan Borong Kapala, Pattallassang, Tompobulu, Kab. Bantaeng, Sulawesi Selatan (Depan TK Minhajussunnah)</p>
+
+        <!-- Tombol Google Maps -->
+        <a href="https://maps.google.com/?q=Jalan+Borong+Kapala+Pattallassang+Tompobulu+depan+TK+Minhajussunnah+Kabupaten+Bantaeng+Sulawesi+Selatan+Indonesia"
+           target="_blank"
+           rel="noopener"
+           class="btn-maps">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+               viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          Google Maps
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 6 — Resepsi 2 ══ -->
+    <section id="section-resepsi2">
+      <div class="akad-card reveal">
+
+        <p class="akad-heart">♥</p>
+
+        <h2 class="akad-title">Resepsi 2</h2>
+
+        <p class="akad-insya">Insya Allah akan dilaksanakan pada:</p>
+        <p class="akad-date">Sabtu, 3 Oktober 2026</p>
+        <p class="akad-time">10.00 Wita - Selesai</p>
+
+        <p class="akad-loc-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
+               viewBox="0 0 24 24" fill="#cc2222">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+        </p>
+        <p class="akad-loc-name">Gedung Lestari 45<br>Makassar</p>
+
+        <a href="https://maps.google.com/?q=Gedung+Lestari+45+Makassar"
+           target="_blank"
+           rel="noopener"
+           class="btn-maps">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+               viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          Google Maps
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 7 — Doa Pengantin ══ -->
+    <section id="section-doa">
+      <div class="doa-card reveal">
+        <!-- Bunga pojok atas kiri -->
+        <img src="img/bunga_bg_atas.png" class="love-flower-tl" alt="">
+        <!-- Bunga pojok bawah kanan -->
+        <img src="img/bunga_bg_bawah.png" class="love-flower-br" alt="">
+
+        <h2 class="doa-title">Doa Pengantin</h2>
+
+        <p class="doa-arab">بَارَكَ اللهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْر</p>
+
+        <div class="doa-divider"></div>
+
+        <p class="doa-terjemah">
+          "Semoga Allah memberkahimu dan memberkahi apa yang menjadi tanggung
+          jawabmu, serta menyatukan kalian berdua dalam kebaikan."
+        </p>
+
+        <p class="doa-sumber">
+          (HR. Ahmad, at-Tirmidzi, an-Nasa'i, Abu Dawud, dan Ibnu Majah)
+        </p>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 8 — Adab Walimah ══ -->
+    <section id="section-adab">
+      <div class="adab-card reveal">
+        <!-- Bunga pojok atas kiri -->
+        <img src="img/bunga_bg_atas.png" class="love-flower-tl" alt="">
+        <!-- Bunga pojok bawah kanan -->
+        <img src="img/bunga1 bg bawah.png" class="love-flower-br" alt="">
+
+        <h2 class="adab-title">Adab Walimah</h2>
+
+        <!-- Grid 2 kolom -->
+        <div class="adab-grid">
+
+          <!-- 1. Sholat -->
+          <div class="adab-item">
+            <div class="adab-icon-wrap">
+              <img src="icon/waktu sholat.png" alt="waktu sholat">
+            </div>
+            <p class="adab-label">Memperhatikan<br>waktu sholat</p>
+          </div>
+
+          <!-- 2. Makan minum -->
+          <div class="adab-item">
+            <div class="adab-icon-wrap">
+              <img src="icon/eating.png" alt="adab makan minum">
+            </div>
+            <p class="adab-label">Memperhatikan<br>adab makan &amp; minum</p>
+          </div>
+
+          <!-- 3. Interaksi -->
+          <div class="adab-item">
+            <div class="adab-icon-wrap">
+              <img src="icon/jaga interaksi.png" alt="jaga interaksi">
+            </div>
+            <p class="adab-label">Menjaga interaksi<br>dengan yang bukan<br>mahram</p>
+          </div>
+
+          <!-- 4. Pakaian -->
+          <div class="adab-item">
+            <div class="adab-icon-wrap">
+              <img src="icon/kemeja.png" alt="pakaian sopan">
+            </div>
+            <p class="adab-label">Memakai pakaian<br>yang sopan dan<br>menutup aurat</p>
+          </div>
+
+        </div>
+
+        <!-- 5. Doa — tengah -->
+        <div class="adab-center">
+          <div class="adab-item">
+            <div class="adab-icon-wrap">
+              <img src="icon/prayer.png" alt="doa mempelai">
+            </div>
+            <p class="adab-label">Mendoakan<br>kedua mempelai</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION GIFT — Wedding Gift ══ -->
+    <section id="section-gift">
+
+      <div class="gift-card reveal">
+        <img src="img/bunga kiri.png"        class="gc-flower-tl" alt="" />
+        <img src="img/bunga kanan bawah.png" class="gc-flower-br" alt="" />
+
+        <!-- Icon kado SVG coklat -->
+        <div class="gc-icon">
+          <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8"  y="28" width="48" height="30" rx="3" fill="#6b4c2a"/>
+            <rect x="4"  y="20" width="56" height="10" rx="3" fill="#8B6340"/>
+            <rect x="28" y="20" width="8"  height="38" rx="2" fill="#c4a06a"/>
+            <rect x="4"  y="22" width="56" height="6"  rx="2" fill="#c4a06a"/>
+            <path d="M32 20 C28 14, 16 12, 18 20" stroke="#c4a06a" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M32 20 C36 14, 48 12, 46 20" stroke="#c4a06a" stroke-width="3" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+
+        <h2 class="gc-title">Wedding Gift</h2>
+
+        <p class="gc-desc">Doa restu anda merupakan karunia yang sangat berarti bagi kami. Namun jika memberi adalah ungkapan tanda kasih, kami akan senang hati menerimanya yang tentu akan semakin melengkapi kebahagiaan kami.</p>
+
+        <button class="btn-lihat-rek" onclick="toggleRekening()">
+          Lihat Rekening
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 8 16 12 12 16"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+        </button>
+
+        <!-- Panel rekening (tersembunyi, muncul saat diklik) -->
+        <div class="gc-rekening-panel" id="gc-rekening-panel">
+          <div class="gc-rekening-inner">
+            <p class="gc-rek-bank">Bank BSI</p>
+            <p class="gc-rek-number">7292 4704 22</p>
+            <p class="gc-rek-nama">a.n. SUKAENA</p>
+            <button class="btn-salin-rek" onclick="salinRekening()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Salin Nomor
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <p class="gc-terimakasih reveal">Terima Kasih</p>
+
+    </section>
+
+    <!-- ══ SECTION 9 — Wishes / RSVP ══ (sementara disembunyikan) -->
+    <section id="section-wishes" style="display:none;">
+
+      <div class="wishes-header reveal">
+        <h2 class="wishes-title">Wishes</h2>
+        <p class="wishes-subtitle">Ucapan Selamat &amp; Do'a</p>
+      </div>
+
+      <div class="wishes-card reveal">
+
+        <!-- Counter -->
+        <div class="wishes-counter">
+          <p class="wishes-total" id="wishes-total">0 Comments</p>
+          <div class="wishes-stats">
+            <div class="stat-hadir">
+              <p class="stat-num" id="stat-hadir">0</p>
+              <p class="stat-label">Hadir</p>
+            </div>
+            <div class="stat-tidak">
+              <p class="stat-num" id="stat-tidak">0</p>
+              <p class="stat-label">Tidak Hadir</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="wishes-divider"></div>
+
+        <!-- Form -->
+        <div class="reply-mode-label" id="reply-mode-label"></div>
+        <input type="text" id="wish-nama" class="wishes-input" placeholder="Nama" maxlength="60" />
+        <textarea id="wish-ucapan" class="wishes-textarea" placeholder="Ucapan"></textarea>
+        <select id="wish-kehadiran" class="wishes-select">
+          <option value="" disabled selected>Konfirmasi Kehadiran</option>
+          <option value="hadir">Hadir</option>
+          <option value="tidak">Tidak Hadir</option>
+        </select>
+        <div class="wishes-btn-row">
+          <button class="btn-cancel-reply" id="btn-cancel-reply" onclick="cancelReply()">Cancel</button>
+          <button class="btn-kirim" onclick="kirimWish()">Kirim</button>
+        </div>
+
+        <!-- List komentar -->
+        <div class="wishes-list" id="wishes-list"></div>
+
+        <!-- Pagination -->
+        <div class="wishes-pagination" id="wishes-pagination"></div>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 10 — Penutup ══ -->
+    <section id="section-penutup">
+      <img src="img/bg.jpg" class="penutup-bg" alt="">
+      <div class="penutup-content reveal">
+
+        <p class="penutup-body">
+          Merupakan suatu kebahagiaan dan kehormatan bagi kami, apabila
+          Bapak/Ibu/Saudara/i, berkenan hadir dan memberikan doa restu kepada kami
+        </p>
+
+        <p class="penutup-jazak">Jazaakumullahu Khairan</p>
+
+        <p class="penutup-kami">Kami yang berbahagia,</p>
+
+        <h2 class="penutup-nama">Sukainah &amp; Rama</h2>
+
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* ── Nama tamu dari URL: ?to=Budi+Santoso ── */
+    (function () {
+      const p = new URLSearchParams(window.location.search).get('to');
+      if (p) document.getElementById('guest-name').textContent = decodeURIComponent(p);
+    })();
+
+    /* ── DVH fallback ── */
+    (function () {
+      const setVh = () =>
+        document.documentElement.style.setProperty('--vh', window.innerHeight * 0.01 + 'px');
+      setVh();
+      window.addEventListener('resize', setVh);
+    })();
+
+    /* ══════════════════════════════════════════════════════
+       MAIN FLOW
+       ══════════════════════════════════════════════════════ */
+    function bukaUndangan() {
+      const cover      = document.getElementById('cover-page');
+      const videoLayer = document.getElementById('video-layer');
+      const video      = document.getElementById('transition-video');
+      const music      = document.getElementById('bg-music');
+      const musicBtn   = document.getElementById('music-btn');
+
+      /* Mulai musik */
+      music.volume = 0.5;
+      music.play().catch(() => {});
+      musicBtn.style.display = 'flex';
+
+      /* Sembunyikan cover */
+      cover.classList.add('hide');
+
+      setTimeout(() => {
+        cover.style.display = 'none';
+        videoLayer.classList.add('show');
+        video.currentTime = 0;
+        video.play().catch(() => showMainPage(video));
+        video.addEventListener('ended', () => showMainPage(video), { once: true });
+      }, 800);
+    }
+
+    function toggleMusic() {
+      const music     = document.getElementById('bg-music');
+      const iconPlay  = document.getElementById('music-icon-play');
+      const iconPause = document.getElementById('music-icon-pause');
+
+      if (music.paused) {
+        music.play();
+        iconPlay.style.display  = 'none';
+        iconPause.style.display = 'block';
+      } else {
+        music.pause();
+        iconPlay.style.display  = 'block';
+        iconPause.style.display = 'none';
+      }
+    }
+
+    function showMainPage(transitionVideo) {
+      const videoLayer       = document.getElementById('video-layer');
+      const videoTextOverlay = document.getElementById('video-text-overlay');
+      const mainPage         = document.getElementById('main-page');
+
+      /* Tampilkan teks overlay di atas frame terakhir */
+      videoTextOverlay.classList.add('show');
+
+      /* Buka scroll di body */
+      document.documentElement.style.overflow = '';
+      document.documentElement.style.height   = '';
+      document.body.style.overflow = '';
+      document.body.style.height   = '';
+      document.documentElement.classList.add('scrollable');
+
+      /* Video layer: pointer-events none agar tidak block scroll
+         tetap kelihatan sebagai bg di belakang hero-section        */
+      videoLayer.style.pointerEvents = 'none';
+      videoLayer.style.zIndex        = '1';
+
+      /* Tampilkan main page di atas video layer */
+      mainPage.classList.add('show');
+      mainPage.style.position = 'relative';
+      mainPage.style.zIndex   = '2';
+    }
+
+    /* ── Countdown Timer — target: 03 Oktober 2026 ── */
+    (function () {
+      const target = new Date('2026-09-27T02:00:00Z').getTime();
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+
+      function updateCountdown() {
+        const diff = target - Date.now();
+        if (diff <= 0) {
+          ['cd-days','cd-hours','cd-minutes','cd-seconds']
+            .forEach(id => document.getElementById(id).textContent = '00');
+          return;
+        }
+        document.getElementById('cd-days').textContent    = pad(Math.floor(diff / 86400000));
+        document.getElementById('cd-hours').textContent   = pad(Math.floor((diff % 86400000) / 3600000));
+        document.getElementById('cd-minutes').textContent = pad(Math.floor((diff % 3600000)  / 60000));
+        document.getElementById('cd-seconds').textContent = pad(Math.floor((diff % 60000)    / 1000));
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* Google Calendar link */
+      const params = new URLSearchParams({
+        text:    'Pernikahan Ramadhan & Sukainah',
+        dates:   '20260927T000000/20260927T235959',
+        details: 'Undangan pernikahan Ramadhan & Sukainah',
+      });
+      const el = document.getElementById('btn-gcal');
+      if (el) el.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&' + params.toString();
+    })();
+
+    /* ── Scroll Reveal Animation ── */
+    (function () {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -30px 0px'
+      });
+
+      function initObserver() {
+        document.querySelectorAll('.reveal').forEach(el => {
+          observer.observe(el);
+        });
+      }
+
+      /* Jalankan setelah main page aktif & juga saat scroll pertama */
+      setTimeout(initObserver, 500);
+    })();
+
+    /* ══════════════════════════════════════════
+       RSVP / WISHES SYSTEM
+       ══════════════════════════════════════════ */
+
+    // Firebase
+    const firebaseConfig = {
+      apiKey:            "AIzaSyBGXmoV9WTjYAVPVg3ihjNakWLFMNia56U",
+      authDomain:        "undangan-digital-7e72c.firebaseapp.com",
+      projectId:         "undangan-digital-7e72c",
+      storageBucket:     "undangan-digital-7e72c.firebasestorage.app",
+      messagingSenderId: "962843477678",
+      appId:             "1:962843477678:web:04e40d9cb8fd93e6000f3f"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const PER_PAGE = 5;
+    let currentPage  = 1;
+    let allWishes    = [];      // hanya komentar utama (parentId == null)
+    let allReplies   = [];      // semua balasan
+    let replyingTo   = null;    // { id, nama } komentar yang sedang dibalas
+
+    function timeAgo(ts) {
+      const diff = Math.floor((Date.now() - ts) / 1000);
+      if (diff < 60)    return 'Baru saja';
+      if (diff < 3600)  return Math.floor(diff / 60) + ' menit lalu';
+      if (diff < 86400) return Math.floor(diff / 3600) + ' jam lalu';
+      return Math.floor(diff / 86400) + ' hari lalu';
+    }
+
+    /* ── Render semua komentar + balasannya ── */
+    function renderWishes() {
+      const total = allWishes.length;
+      const hadir = allWishes.filter(w => w.kehadiran === 'hadir').length;
+      const tidak = allWishes.filter(w => w.kehadiran === 'tidak').length;
+
+      const elTotal = document.getElementById('wishes-total');
+      const elHadir = document.getElementById('stat-hadir');
+      const elTidak = document.getElementById('stat-tidak');
+      if (elTotal) elTotal.textContent = total + ' Comments';
+      if (elHadir) elHadir.textContent = hadir;
+      if (elTidak) elTidak.textContent = tidak;
+
+      const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PER_PAGE;
+      const paged = allWishes.slice(start, start + PER_PAGE);
+
+      const list = document.getElementById('wishes-list');
+      if (!list) return;
+
+      list.innerHTML = paged.map(w => {
+        const initial = w.nama.trim().charAt(0).toUpperCase();
+        const icon    = w.kehadiran === 'hadir'
+          ? '<span style="color:#2d9e4f;font-size:0.85rem;">✅</span>'
+          : '<span style="color:#d93025;font-size:0.85rem;">❌</span>';
+
+        // Ambil balasan untuk komentar ini
+        const replies = allReplies.filter(r => r.parentId === w.id);
+        const repliesHTML = replies.map(r => {
+          const rInitial = r.nama.trim().charAt(0).toUpperCase();
+          return `<div class="reply-item">
+            <div class="wish-avatar">${rInitial}</div>
+            <div class="wish-body">
+              <p class="reply-to-label">↩ membalas ${w.nama}</p>
+              <p class="wish-name">${r.nama}</p>
+              <p class="wish-message">${r.ucapan}</p>
+              <div class="wish-meta">
+                <span>🕐 ${timeAgo(r.ts)}</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+
+        return `<div class="wish-item" id="wish-${w.id}">
+            <div class="wish-avatar">${initial}</div>
+            <div class="wish-body">
+              <p class="wish-name">${w.nama} ${icon}</p>
+              <p class="wish-message">${w.ucapan}</p>
+              <div class="wish-meta">
+                <span>🕐 ${timeAgo(w.ts)}</span>
+                <button class="btn-reply" onclick="startReply('${w.id}','${w.nama.replace(/'/g,"\\'")}')">Reply</button>
+              </div>
+            </div>
+          </div>
+          ${repliesHTML}`;
+      }).join('');
+
+      /* Pagination */
+      const pag = document.getElementById('wishes-pagination');
+      if (!pag) return;
+      if (totalPages <= 1) { pag.innerHTML = ''; return; }
+      let html = currentPage > 1
+        ? `<button class="page-btn" onclick="goPage(${currentPage - 1})">← Previous</button>` : '';
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+      }
+      html += currentPage < totalPages
+        ? `<button class="page-btn" onclick="goPage(${currentPage + 1})">Next →</button>` : '';
+      pag.innerHTML = html;
+    }
+
+    function goPage(p) {
+      currentPage = p;
+      renderWishes();
+      document.getElementById('section-wishes').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ── Mode Reply: ubah form ── */
+    function startReply(id, nama) {
+      replyingTo = { id, nama };
+      const label  = document.getElementById('reply-mode-label');
+      const cancel = document.getElementById('btn-cancel-reply');
+      const textarea = document.getElementById('wish-ucapan');
+      const select = document.getElementById('wish-kehadiran');
+
+      label.textContent = '↩ Membalas ' + nama;
+      label.classList.add('show');
+      cancel.classList.add('show');
+      textarea.placeholder = 'Reply. ESC (Cancel)';
+      select.style.display = 'none';  // sembunyikan konfirmasi kehadiran saat reply
+      textarea.focus();
+
+      // ESC untuk cancel
+      textarea.onkeydown = (e) => { if (e.key === 'Escape') cancelReply(); };
+
+      // Scroll ke form
+      document.getElementById('wish-nama').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /* ── Cancel reply: kembalikan form normal ── */
+    function cancelReply() {
+      replyingTo = null;
+      const label  = document.getElementById('reply-mode-label');
+      const cancel = document.getElementById('btn-cancel-reply');
+      const textarea = document.getElementById('wish-ucapan');
+      const select = document.getElementById('wish-kehadiran');
+
+      label.classList.remove('show');
+      cancel.classList.remove('show');
+      textarea.placeholder = 'Ucapan';
+      textarea.value = '';
+      textarea.onkeydown = null;
+      select.style.display = '';
+    }
+
+    /* ── Kirim komentar atau balasan ── */
+    async function kirimWish() {
+      const nama    = document.getElementById('wish-nama').value.trim();
+      const ucapan  = document.getElementById('wish-ucapan').value.trim();
+      if (!nama)   { alert('Nama tidak boleh kosong'); return; }
+      if (!ucapan) { alert('Tulis ucapan/balasan dulu'); return; }
+
+      const btn = document.querySelector('.btn-kirim');
+      btn.textContent = 'Mengirim...';
+      btn.disabled    = true;
+
+      try {
+        if (replyingTo) {
+          // Kirim sebagai balasan
+          await db.collection('replies').add({
+            parentId: replyingTo.id,
+            nama, ucapan,
+            ts: Date.now()
+          });
+          cancelReply();
+        } else {
+          // Kirim sebagai komentar utama
+          const kehadiran = document.getElementById('wish-kehadiran').value;
+          if (!kehadiran) { alert('Pilih konfirmasi kehadiran'); btn.textContent = 'Kirim'; btn.disabled = false; return; }
+          await db.collection('wishes').add({ nama, ucapan, kehadiran, ts: Date.now() });
+          document.getElementById('wish-kehadiran').value = '';
+          currentPage = 1;
+        }
+        document.getElementById('wish-nama').value   = '';
+        document.getElementById('wish-ucapan').value = '';
+      } catch (err) {
+        alert('Gagal mengirim. Coba lagi.');
+        console.error(err);
+      } finally {
+        btn.textContent = 'Kirim';
+        btn.disabled    = false;
+      }
+    }
+
+    /* ── Realtime listener ── */
+    function listenWishes() {
+      // Dengarkan komentar utama
+      db.collection('wishes').orderBy('ts', 'desc').onSnapshot(snap => {
+        allWishes = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderWishes();
+      }, err => console.error(err));
+
+      // Dengarkan balasan
+      db.collection('replies').orderBy('ts', 'asc').onSnapshot(snap => {
+        allReplies = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderWishes();
+      }, err => console.error(err));
+    }
+
+    /* ── Toggle & salin rekening ── */
+    function toggleRekening() {
+      const panel = document.getElementById('gc-rekening-panel');
+      const btn   = document.querySelector('.btn-lihat-rek');
+      const isOpen = panel.classList.toggle('show');
+      btn.innerHTML = isOpen
+        ? 'Sembunyikan <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg>'
+        : 'Lihat Rekening <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 8 16 12 12 16"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg>';
+    }
+
+    function salinRekening() {
+      navigator.clipboard.writeText('7292470422').then(() => {
+        const btn = document.querySelector('.btn-salin-rek');
+        const ori = btn.innerHTML;
+        btn.innerHTML = '✅ Tersalin!';
+        btn.style.background = '#2d9e4f';
+        btn.style.color = '#fff';
+        setTimeout(() => { btn.innerHTML = ori; btn.style.background = ''; btn.style.color = ''; }, 2000);
+      }).catch(() => { alert('Nomor rekening: 7292470422'); });
+    }
+
+    function listenWishes() {
+      // Dengarkan komentar utama
+      db.collection('wishes').orderBy('ts', 'desc').onSnapshot(snap => {
+        allWishes = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderWishes();
+      }, err => console.error('Gagal memuat ucapan:', err));
+
+      // Dengarkan balasan
+      db.collection('replies').orderBy('ts', 'asc').onSnapshot(snap => {
+        allReplies = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderWishes();
+      }, err => console.error('Gagal memuat balasan:', err));
+    }
+
+    setTimeout(listenWishes, 800);
+  </script>
+
+</body>
+</html>
