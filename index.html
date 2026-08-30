@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -37,6 +37,9 @@
   </script>
 
   <style>
+    /* ── Global font scale — naikkan font-size base ── */
+    html { font-size: 112%; }
+
     /* ── Reset ── */
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -797,169 +800,113 @@
     }
 
     /* ══════════════════════════════════════════
-       SECTION GIFT — WEDDING GIFT CARD
+       SECTION TURUT MENGUNDANG
        ══════════════════════════════════════════ */
-    #section-gift {
-      background-image: url('img/bg2.png');
-      background-size: cover;
-      background-position: center center;
-      background-attachment: fixed;
-      padding: 48px 24px 40px;
+    #section-turut {
+      background-color: #d4c4a8;
+      padding: 48px 24px 56px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    .gift-card {
+    .turut-card {
       position: relative;
       width: 88%;
       max-width: 380px;
-      background: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.88);
       border-radius: 20px;
-      border: 1px solid rgba(139,115,85,0.25);
-      padding: 40px 28px 36px;
+      border: 1px solid rgba(139,115,85,0.2);
+      padding: 36px 28px 36px;
       text-align: center;
-      box-shadow: 0 4px 28px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.09);
       overflow: hidden;
     }
 
-    .gift-card .gc-flower-tl {
+    .turut-card .turut-flower-tl {
       position: absolute;
       top: -8px; left: -8px;
-      width: clamp(100px, 35vw, 140px);
-      opacity: 0.28;
+      width: clamp(90px, 32vw, 130px);
+      opacity: 0.25;
       pointer-events: none;
       z-index: 0;
     }
 
-    .gift-card .gc-flower-br {
+    .turut-card .turut-flower-br {
       position: absolute;
       bottom: -8px; right: -8px;
-      width: clamp(100px, 35vw, 140px);
-      opacity: 0.28;
+      width: clamp(90px, 32vw, 130px);
+      opacity: 0.25;
       pointer-events: none;
       z-index: 0;
     }
 
-    .gift-card > *:not(.gc-flower-tl):not(.gc-flower-br) {
+    .turut-card > *:not(.turut-flower-tl):not(.turut-flower-br) {
       position: relative;
       z-index: 1;
     }
 
-    .gc-icon {
-      margin: 0 auto 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .gc-title {
+    .turut-header {
       font-family: 'Great Vibes', cursive;
-      font-size: clamp(2.2rem, 9vw, 2.8rem);
+      font-size: clamp(2rem, 8.5vw, 2.6rem);
       color: #2c1810;
-      margin: 0 0 16px 0;
+      margin: 0 0 4px 0;
       line-height: 1.2;
     }
 
-    .gc-desc {
+    .turut-divider-flower {
+      width: 60px;
+      height: 1px;
+      background: rgba(139,115,85,0.35);
+      margin: 0 auto 24px;
+    }
+
+    .turut-group {
+      margin-bottom: 20px;
+    }
+
+    .turut-kel-label {
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(0.88rem, 3.8vw, 1rem);
-      color: #2c1810;
-      line-height: 1.75;
-      margin: 0 0 28px 0;
-    }
-
-    .btn-lihat-rek {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #8B7355;
-      color: #fff !important;
-      border: none;
-      border-radius: 8px;
-      padding: 0.6em 1.8em;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(0.82rem, 3.5vw, 0.95rem);
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .btn-lihat-rek:hover, .btn-lihat-rek:active { background: #6B5840; }
-
-    .gc-rekening-panel {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1),
-                  opacity 0.4s ease;
-      opacity: 0;
-    }
-
-    .gc-rekening-panel.show {
-      max-height: 200px;
-      opacity: 1;
-    }
-
-    .gc-rekening-inner {
-      margin-top: 22px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(139,115,85,0.2);
-    }
-
-    .gc-rek-bank {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 700;
-      font-size: clamp(0.7rem, 3vw, 0.8rem);
+      font-size: clamp(0.68rem, 2.8vw, 0.78rem);
       color: #8B7355;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       margin: 0 0 6px 0;
     }
 
-    .gc-rek-number {
+    .turut-kel-nama {
       font-family: 'Cormorant Garamond', serif;
-      font-weight: 700;
-      font-size: clamp(1.4rem, 7vw, 1.8rem);
+      font-weight: 600;
+      font-size: clamp(0.9rem, 3.8vw, 1.05rem);
       color: #2c1810;
-      letter-spacing: 0.14em;
-      margin: 0 0 4px 0;
+      line-height: 1.7;
+      margin: 0;
     }
 
-    .gc-rek-nama {
+    /* Ornamen pemisah antar kelompok */
+    .turut-ornament {
+      font-size: 1.1rem;
+      color: rgba(139,115,85,0.5);
+      margin: 4px 0 20px;
+    }
+
+    /* Garis pemisah sebelum item lembaga */
+    .turut-line {
+      width: 80%;
+      height: 1px;
+      background: rgba(139,115,85,0.25);
+      margin: 4px auto 20px;
+    }
+
+    .turut-item {
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(0.82rem, 3.5vw, 0.95rem);
-      color: #6b5840;
-      margin: 0 0 16px 0;
-    }
-
-    .btn-salin-rek {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: transparent;
-      color: #8B7355 !important;
-      border: 1.5px solid #8B7355;
-      border-radius: 999px;
-      padding: 0.4em 1.3em;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(0.75rem, 3.2vw, 0.88rem);
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .btn-salin-rek:hover, .btn-salin-rek:active {
-      background: #8B7355;
-      color: #fff !important;
-    }
-
-    .gc-terimakasih {
-      font-family: 'Great Vibes', cursive;
-      font-size: clamp(2.2rem, 9vw, 2.8rem);
+      font-size: clamp(0.85rem, 3.6vw, 0.98rem);
       color: #2c1810;
-      margin: 24px 0 0 0;
-      text-align: center;
+      line-height: 1.7;
+      margin: 0 0 10px 0;
     }
+
+    .turut-item:last-child { margin-bottom: 0; }
 
     /* ══════════════════════════════════════════
        SECTION 9 — WISHES / RSVP
@@ -2024,58 +1971,45 @@
       </div>
     </section>
 
-    <!-- ══ SECTION GIFT — Wedding Gift ══ -->
-    <section id="section-gift">
+    <!-- ══ SECTION TURUT MENGUNDANG ══ -->
+    <section id="section-turut">
+      <div class="turut-card reveal">
+        <img src="img/bunga kiri.png"        class="turut-flower-tl" alt="" />
+        <img src="img/bunga kanan bawah.png" class="turut-flower-br" alt="" />
 
-      <div class="gift-card reveal">
-        <img src="img/bunga kiri.png"        class="gc-flower-tl" alt="" />
-        <img src="img/bunga kanan bawah.png" class="gc-flower-br" alt="" />
+        <h2 class="turut-header">Turut Mengundang</h2>
+        <div class="turut-divider-flower"></div>
 
-        <!-- Icon kado SVG coklat -->
-        <div class="gc-icon">
-          <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="8"  y="28" width="48" height="30" rx="3" fill="#6b4c2a"/>
-            <rect x="4"  y="20" width="56" height="10" rx="3" fill="#8B6340"/>
-            <rect x="28" y="20" width="8"  height="38" rx="2" fill="#c4a06a"/>
-            <rect x="4"  y="22" width="56" height="6"  rx="2" fill="#c4a06a"/>
-            <path d="M32 20 C28 14, 16 12, 18 20" stroke="#c4a06a" stroke-width="3" stroke-linecap="round" fill="none"/>
-            <path d="M32 20 C36 14, 48 12, 46 20" stroke="#c4a06a" stroke-width="3" stroke-linecap="round" fill="none"/>
-          </svg>
+        <!-- Kelompok 1 -->
+        <div class="turut-group">
+          <p class="turut-kel-label">✦ Kel. Besar ✦</p>
+          <p class="turut-kel-nama">H. Pada Sakanna Rahimahullah</p>
+          <p class="turut-kel-nama">Hj. Sadewi Kumisi Rahimahallah</p>
         </div>
 
-        <h2 class="gc-title">Wedding Gift</h2>
+        <!-- Ornamen pemisah -->
+        <div class="turut-ornament">❀</div>
 
-        <p class="gc-desc">Doa restu anda merupakan karunia yang sangat berarti bagi kami. Namun jika memberi adalah ungkapan tanda kasih, kami akan senang hati menerimanya yang tentu akan semakin melengkapi kebahagiaan kami.</p>
-
-        <button class="btn-lihat-rek" onclick="toggleRekening()">
-          Lihat Rekening
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 8 16 12 12 16"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-        </button>
-
-        <!-- Panel rekening (tersembunyi, muncul saat diklik) -->
-        <div class="gc-rekening-panel" id="gc-rekening-panel">
-          <div class="gc-rekening-inner">
-            <p class="gc-rek-bank">Bank BSI</p>
-            <p class="gc-rek-number">7292 4704 22</p>
-            <p class="gc-rek-nama">a.n. SUKAENA</p>
-            <button class="btn-salin-rek" onclick="salinRekening()">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              Salin Nomor
-            </button>
-          </div>
+        <!-- Kelompok 2 -->
+        <div class="turut-group">
+          <p class="turut-kel-label">✦ Kel. Besar ✦</p>
+          <p class="turut-kel-nama">Muhsin Musa Mahmud</p>
+          <p class="turut-kel-nama">Ratnawati Abdul Rasyid</p>
         </div>
+
+        <!-- Garis pemisah -->
+        <div class="turut-line"></div>
+
+        <!-- Item tambahan -->
+        <p class="turut-item">✦ Keluarga Besar Pondok Pesantren<br>Minhajussunnah Borong Kapala</p>
+        <p class="turut-item">✦ Keluarga Besar Ibnul Qayyim<br>Islamic School (IQIS) Makassar</p>
+        <p class="turut-item">✦ Kedua mempelai</p>
 
       </div>
-
-      <p class="gc-terimakasih reveal">Terima Kasih</p>
-
     </section>
 
-    <!-- ══ SECTION 9 — Wishes / RSVP ══ (sementara disembunyikan) -->
-    <section id="section-wishes" style="display:none;">
+    <!-- ══ SECTION 9 — Wishes / RSVP ══ -->
+    <section id="section-wishes">
 
       <div class="wishes-header reveal">
         <h2 class="wishes-title">Wishes</h2>
@@ -2484,27 +2418,6 @@
         allReplies = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         renderWishes();
       }, err => console.error(err));
-    }
-
-    /* ── Toggle & salin rekening ── */
-    function toggleRekening() {
-      const panel = document.getElementById('gc-rekening-panel');
-      const btn   = document.querySelector('.btn-lihat-rek');
-      const isOpen = panel.classList.toggle('show');
-      btn.innerHTML = isOpen
-        ? 'Sembunyikan <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg>'
-        : 'Lihat Rekening <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 8 16 12 12 16"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg>';
-    }
-
-    function salinRekening() {
-      navigator.clipboard.writeText('7292470422').then(() => {
-        const btn = document.querySelector('.btn-salin-rek');
-        const ori = btn.innerHTML;
-        btn.innerHTML = '✅ Tersalin!';
-        btn.style.background = '#2d9e4f';
-        btn.style.color = '#fff';
-        setTimeout(() => { btn.innerHTML = ori; btn.style.background = ''; btn.style.color = ''; }, 2000);
-      }).catch(() => { alert('Nomor rekening: 7292470422'); });
     }
 
     function listenWishes() {
