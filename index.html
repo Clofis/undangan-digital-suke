@@ -1315,7 +1315,7 @@
       margin: 0;
     }
 
-    #section-akad, #section-resepsi2 {
+    #section-akad, #section-maps {
       background-color: #d4c4a8;
       padding: 24px 24px 56px;
       display: flex;
@@ -1711,7 +1711,7 @@
         <p class="mempelai-name">Sukaena Ruslan</p>
         <p class="mempelai-nasab">
           Putri Kedua dari<br>
-          Bapak Ruslan Pada &amp; Ibu Nasibah Nursyahidah
+          Bapak Ruslan Pada &amp; Ibu Nasibah Nur Syahida
         </p>
 
         <!-- Ampersand -->
@@ -1820,7 +1820,7 @@
         <p class="akad-heart">♥</p>
 
         <!-- Judul -->
-        <h2 class="akad-title">Akad Nikah<br>Resepsi 1</h2>
+        <h2 class="akad-title">Akad Nikah &<br>Resepsi</h2>
 
         <!-- Keterangan -->
         <p class="akad-insya">Insya Allah akan dilaksanakan pada:</p>
@@ -1836,52 +1836,28 @@
         </p>
         <p class="akad-loc-name">Dusun Borong Kapala, Desa Pattallassang, Kec. Tompobulu, Kab. Bantaeng</p>
 
-        <!-- Tombol Google Maps -->
-        <a href="https://maps.google.com/?q=Jalan+Borong+Kapala+Pattallassang+Tompobulu+depan+TK+Minhajussunnah+Kabupaten+Bantaeng+Sulawesi+Selatan+Indonesia"
-           target="_blank"
-           rel="noopener"
-           class="btn-maps">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-               viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-          </svg>
-          Google Maps
-        </a>
-
       </div>
     </section>
 
-    <!-- ══ SECTION 6 — Resepsi 2 ══ -->
-    <section id="section-resepsi2">
-      <div class="akad-card reveal">
-
-        <p class="akad-heart">♥</p>
-
-        <h2 class="akad-title">Resepsi 2</h2>
-
-        <p class="akad-insya">Insya Allah akan dilaksanakan pada:</p>
-        <p class="akad-date">Sabtu, 3 Oktober 2026</p>
-        <p class="akad-time">10.00 Wita - Selesai</p>
-
-        <p class="akad-loc-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
-               viewBox="0 0 24 24" fill="#cc2222">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-          </svg>
-        </p>
-        <p class="akad-loc-name">Gedung Lestari 45<br>Makassar</p>
-
-        <a href="https://maps.google.com/?q=Gedung+Lestari+45+Makassar"
+    <!-- ══ SECTION 6 — Maps Lokasi ══ -->
+    <section id="section-maps" style="background-color:#d4c4a8; padding:0 24px 48px; display:flex; align-items:center; justify-content:center;">
+      <div class="reveal" style="position:relative; width:90%; max-width:380px; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.15); border:3px solid rgba(139,115,85,0.75);">
+        <iframe
+          src="https://www.google.com/maps?q=Jalan+Borong+Kapala+Pattallassang+Tompobulu+depan+TK+Minhajussunnah+Kabupaten+Bantaeng+Sulawesi+Selatan+Indonesia&output=embed"
+          width="100%"
+          height="200"
+          style="border:0; display:block;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+        <!-- Overlay transparan agar tap di mana saja langsung buka Google Maps -->
+        <a href="https://maps.google.com/?q=Jalan+Borong+Kapala+Pattallassang+Tompobulu+depan+TK+Minhajussunnah+Kabupaten+Bantaeng+Sulawesi+Selatan+Indonesia"
            target="_blank"
            rel="noopener"
-           class="btn-maps">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-               viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-          </svg>
-          Google Maps
+           style="position:absolute; inset:0; z-index:2; display:block;"
+           aria-label="Buka lokasi di Google Maps">
         </a>
-
       </div>
     </section>
 
@@ -1977,7 +1953,26 @@
         <img src="img/bunga kiri.png"        class="turut-flower-tl" alt="" />
         <img src="img/bunga kanan bawah.png" class="turut-flower-br" alt="" />
 
-        <h2 class="turut-header">Turut Mengundang</h2>
+        <h2 class="turut-header">Yang Mengundang</h2>
+        <div class="turut-divider-flower"></div>
+
+        <!-- Yang Mengundang -->
+        <div class="turut-group">
+          <p class="turut-kel-nama">Ruslan Pada</p>
+          <p style="font-family:'Cormorant Garamond',serif; font-size:clamp(0.82rem,3.4vw,0.94rem); color:#5a3e2b; font-style:italic; margin:0 0 10px 0; line-height:1.5;">
+            (Pimpinan El Marwa Travel Cab. Makassar)
+          </p>
+          <p class="turut-kel-nama">Nasibah Nur Syahida</p>
+          <p style="font-family:'Cormorant Garamond',serif; font-size:clamp(0.82rem,3.4vw,0.94rem); color:#5a3e2b; font-style:italic; margin:0; line-height:1.5;">
+            (Pengajar Pondok Minhajussunnah)
+          </p>
+        </div>
+
+        <!-- Ornamen pemisah -->
+        <div class="turut-ornament">❀</div>
+
+        <!-- Judul Turut Mengundang -->
+        <h2 class="turut-header" style="margin-bottom:4px;">Turut Mengundang</h2>
         <div class="turut-divider-flower"></div>
 
         <!-- Kelompok 1 -->
